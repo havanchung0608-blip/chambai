@@ -364,6 +364,8 @@
       ctx.save(); ctx.fillStyle = ch.shirt; ctx.lineWidth = 5;
       hline(ctx, [[top[0] - nx * wT, top[1] - ny * wT], [top[0] + nx * wT, top[1] + ny * wT], [bot[0] + nx * wB, bot[1] + ny * wB], [bot[0] - nx * wB, bot[1] - ny * wB]], seed + 9, true);
       ctx.fill(); ctx.stroke(); ctx.restore();
+      if (ch.tie) { const t0 = pt(neck[0], neck[1], 8, 180 - lean), t1 = pt(neck[0], neck[1], 70, 180 - lean); ctx.save(); ctx.fillStyle = ch.tie; ctx.lineWidth = 3; ctx.beginPath();
+        ctx.moveTo(t0[0] - 6, t0[1]); ctx.lineTo(t0[0] + 6, t0[1]); ctx.lineTo(t1[0] + 9, t1[1] - 8); ctx.lineTo(t1[0], t1[1] + 6); ctx.lineTo(t1[0] - 9, t1[1] - 8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }   // cà vạt (điệp viên, doanh nhân)
     } else hline(ctx, [hip, neck], seed + 3);
     hline(ctx, [hip, fK, fF, [fF[0] + dir * 17, fF[1] + 1]], seed + 4);
     hline(ctx, [shoulder, fE, fH], seed + 5);
@@ -420,7 +422,9 @@
     else if (face === "surprised") { ctx.moveTo(ex - 20, ey - 20); ctx.lineTo(ex - 6, ey - 22); ctx.moveTo(ex + 20, ey - 20); ctx.lineTo(ex + 6, ey - 22); }
     else if (face === "thinking") { ctx.moveTo(ex - 20, ey - 14); ctx.lineTo(ex - 6, ey - 14); ctx.moveTo(ex + 20, ey - 20); ctx.lineTo(ex + 6, ey - 16); }
     ctx.stroke();
-    if (ch.glasses) { ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(ex - 13, ey, 11, 0, Math.PI * 2); ctx.moveTo(ex + 24, ey); ctx.arc(ex + 13, ey, 11, 0, Math.PI * 2); ctx.moveTo(ex - 2, ey); ctx.lineTo(ex + 2, ey); ctx.stroke(); }
+    if (ch.shades) { ctx.save(); ctx.fillStyle = "#111"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(ex - 13, ey + 1, 13, 9, 0, 0, 7); ctx.ellipse(ex + 13, ey + 1, 13, 9, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(ex - 26, ey - 2); ctx.lineTo(ex + 26, ey - 2); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ex - 19, ey - 2); ctx.lineTo(ex - 14, ey - 5); ctx.moveTo(ex + 7, ey - 2); ctx.lineTo(ex + 12, ey - 5); ctx.stroke(); ctx.restore(); }   // kính đen điệp viên
+    if (ch.glasses && !ch.shades) { ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(ex - 13, ey, 11, 0, Math.PI * 2); ctx.moveTo(ex + 24, ey); ctx.arc(ex + 13, ey, 11, 0, Math.PI * 2); ctx.moveTo(ex - 2, ey); ctx.lineTo(ex + 2, ey); ctx.stroke(); }
     // miệng
     const mx = dir * 10, my = 17;
     ctx.lineWidth = 4;
