@@ -86,6 +86,7 @@
           if (name === "overline" || name === "bar") { out.push({ k: "over", c: arg() }); continue; }
           if (name === "text" || name === "mathrm") { out.push({ k: "g", c: arg() }); continue; }
           if (name === "color") { const col = flat(arg()); out.push({ k: "col", col, c: arg() }); continue; }
+          if (/^(sin|cos|tan|cot|log|ln)$/.test(name)) { out.push({ k: "t", t: (out.length ? " " : "") + name }); continue; }   // hàm lượng giác viết đứng, có khoảng cách như LaTeX
           out.push({ k: "t", t: SYM[name] != null ? SYM[name] : name });
           continue;
         }
