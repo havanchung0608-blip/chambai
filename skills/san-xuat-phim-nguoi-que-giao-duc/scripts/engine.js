@@ -86,7 +86,7 @@
           if (name === "overline" || name === "bar") { out.push({ k: "over", c: arg() }); continue; }
           if (name === "text" || name === "mathrm") { out.push({ k: "g", c: arg() }); continue; }
           if (name === "color") { const col = flat(arg()); out.push({ k: "col", col, c: arg() }); continue; }
-          if (/^(sin|cos|tan|cot|log|ln)$/.test(name)) { out.push({ k: "t", t: (out.length ? " " : "") + name }); continue; }   // hàm lượng giác viết đứng, có khoảng cách như LaTeX
+          if (/^(sin|cos|tan|cot|log|ln)$/.test(name)) { const pv = out.length ? out[out.length - 1] : null, sp = pv && !(pv.k === "t" && /[\s(·=+−-]$/.test(pv.t || "")); out.push({ k: "t", t: (sp ? " " : "") + name }); continue; }   // hàm lượng giác viết đứng, có khoảng cách như LaTeX
           out.push({ k: "t", t: SYM[name] != null ? SYM[name] : name });
           continue;
         }
@@ -1719,11 +1719,11 @@
     // tên người nói được tính vào khi ngắt dòng → không bao giờ tràn ngang
     const size = (film && film.subSize) || 78;
     const name = sp.who && film.cast && film.cast[sp.who] && film.cast[sp.who].name;
-    const lines = wrapText(ctx, (name ? name + ": " : "") + sp.text, W - 200, size).slice(-2);
+    const full = (name ? name + ": " : "") + sp.text, lines = /\\/.test(full) ? [full] : wrapText(ctx, full, W - 200, size).slice(-2);   // dòng có công thức: không cắt giữa công thức
     const h = lines.length * size * 1.3 + 30, y = H - h - 24;
     ctx.save(); ctx.fillStyle = "rgba(10,10,20,.62)"; roundRect(ctx, 40, y, W - 80, h, 18); ctx.fill();
     ctx.fillStyle = "#fff"; ctx.font = `${size}px ${FONT}`; ctx.textAlign = "center";
-    lines.forEach((l, i) => ctx.fillText(l, W / 2, y + 15 + size + i * size * 1.3));
+    lines.forEach((l, i) => { if (/\\/.test(l)) { ctx.textAlign = "left"; drawTex(ctx, l, W / 2, y + 15 + size + i * size * 1.3, size, "#fff", "center", 1); ctx.textAlign = "center"; } else ctx.fillText(l, W / 2, y + 15 + size + i * size * 1.3); });   // phụ đề hiểu mini-TeX (\\frac, \\sqrt, \\hat…)
     ctx.restore();
   }
   function drawTitle(ctx, T) {
