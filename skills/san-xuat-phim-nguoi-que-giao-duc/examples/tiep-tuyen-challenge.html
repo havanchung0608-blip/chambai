@@ -2183,6 +2183,32 @@
   const OM = M4[0] - O4[0], tA = Math.acos(R4 / OM);
   const A4 = [O4[0] + R4 * Math.cos(-tA), O4[1] + R4 * Math.sin(-tA)], B4 = [O4[0] + R4 * Math.cos(tA), O4[1] + R4 * Math.sin(tA)];
 
+  // ---------------- dụng cụ dựng hình (toạ độ màn hình): thước, bút chì, ê-ke, compa ----------------
+  const angD = (P, Q) => (Math.atan2(Q[1] - P[1], Q[0] - P[0]) * 180) / Math.PI;
+  const rulerIn = (P, Q) => ({ show: { id: "ru", type: "ruler", screen: true, w: 520, unit: 46, x: 1950, y: 1100, rot: angD(P, Q) - 540, scale: 0.3, pop: false, sfx: false, z: 8 },
+    anim: { do: "move", id: "ru", x: P[0], y: P[1], rot: angD(P, Q), scale: 1, dur: 0.7, sfx: false }, sfx: [{ name: "whoosh" }, { name: "slide", at: 0.3, dur: 0.4 }, { name: "click", at: 0.7 }], wait: 0.9 });
+  const rulerMv = (P, Q) => ({ anim: { do: "move", id: "ru", x: P[0], y: P[1], rot: angD(P, Q), dur: 0.5, sfx: false }, sfx: [{ name: "slide", dur: 0.5 }, { name: "click", at: 0.5 }], wait: 0.6 });
+  const pencilDraw = (id, P, Q, D, o) => ({ show: [{ id: "pcl", type: "pencil", screen: true, x: P[0], y: P[1], z: 9, pop: false, sfx: false }, seg(id, P, Q, Object.assign({ dur: D, sfx: "pencil" }, o || {}))],
+    anim: { do: "move", id: "pcl", x: Q[0], y: Q[1], dur: D, sfx: false }, wait: D + 0.1 });
+  const toolsOut = () => ({ anim: [{ do: "move", id: "ru", x: 2300, y: -300, rot: 300, scale: 0.4, dur: 0.6, sfx: false }, { do: "fadeout", id: "pcl", dur: 0.3, sfx: false }], sfx: [{ name: "whoosh" }], wait: 0.6 });
+  const compIn = (C, r, a0) => ({ show: { id: "cpx", type: "compass", screen: true, x: 1950, y: -200, r, ang: a0, scale: 0.4, pop: false, sfx: false, z: 9 },
+    anim: { do: "move", id: "cpx", x: C[0], y: C[1], scale: 1, dur: 0.7, sfx: false }, sfx: [{ name: "whoosh" }, { name: "click", at: 0.7 }], wait: 0.9 });
+  const compArc = (id, C, r, a0, a1, D) => ({ show: reg({ id, type: "arc", screen: true, x: C[0], y: C[1], r, a0, a1, prog: 0, color: "#ce93d8", width: 4, glow: false, sfx: false, z: 4 }),
+    tween: [{ id, prog: 1, dur: D }, { id: "cpx", ang: a1, dur: D }], act: {}, sfx: [{ name: "compass", dur: D }], wait: D + 0.1 });
+  const compMv = (C, r, a0) => ({ anim: { do: "move", id: "cpx", x: C[0], y: C[1], dur: 0.5, sfx: false }, tween: { id: "cpx", r, ang: a0, dur: 0.5 }, sfx: [{ name: "slide", dur: 0.5 }, { name: "click", at: 0.5 }], wait: 0.6 });
+  const compCircle = (id, C, r, a0, D, color) => ({ show: circ(id, C, r, { from: a0, dur: D, color: color || "#ce93d8", sfx: "compass" }), tween: { id: "cpx", ang: a0 + 360, dur: D }, wait: D + 0.1 });
+  const compOut = () => ({ anim: { do: "move", id: "cpx", x: 2300, y: -400, scale: 0.4, dur: 0.6, sfx: false }, sfx: [{ name: "whoosh" }], wait: 0.6 });
+  // mô phỏng 1: tiếp tuyến tại A
+  const S1O = [1100, 420], S1R = 170, u1 = [Math.cos(rd(-40)), Math.sin(rd(-40))], v1 = [-u1[1], u1[0]];
+  const S1A = [S1O[0] + S1R * u1[0], S1O[1] + S1R * u1[1]], S1X = [S1O[0] + 280 * u1[0], S1O[1] + 280 * u1[1]];
+  const S1d1 = [S1A[0] - 230 * v1[0], S1A[1] - 230 * v1[1]], S1d2 = [S1A[0] + 230 * v1[0], S1A[1] + 230 * v1[1]];
+  // mô phỏng 2: hai tiếp tuyến từ M (O tại gốc, I là trung điểm OM, đường tròn (I; IO) cắt (O) tại A, B)
+  const S2O = [930, 420], S2R = 150, S2M = [1480, 420], S2I = [(S2O[0] + S2M[0]) / 2, 420], S2d = (S2M[0] - S2O[0]) / 2;
+  const s2x = (S2R * S2R) / (2 * S2d), s2y = Math.sqrt(S2R * S2R - s2x * s2x);
+  const S2A = [S2O[0] + s2x, 420 - s2y], S2B = [S2O[0] + s2x, 420 + s2y];
+  const KR = 340, ky = Math.sqrt(KR * KR - S2d * S2d), K1 = [S2I[0], 420 - ky], K2 = [S2I[0], 420 + ky];
+  const extend = (P, Q, k) => [P[0] + (Q[0] - P[0]) * k, P[1] + (Q[1] - P[1]) * k];
+
   window.FILM = {
     title: "Tiếp tuyến Challenge",
     subtitle: "Toán 9 · Bài 16. Tiếp tuyến và hai tiếp tuyến cắt nhau",
@@ -2383,6 +2409,51 @@
           mix(T(90, "tuyen"), T(90, "thay"), T(53, "na"), { who: "tuyen", say: "Hai nhà, quãng đường bằng nhau... phí ship cũng bằng nhau luôn! Năm sao nha!", sub: "Hai nhà, quãng đường bằng nhau, phí ship bằng nhau! Năm sao nha!" }),
           mix(T(75, "bin"), T(74, "com"), { who: "com", say: "Suỵt... bí mật bật mí: Trùm Cát Tuyến... đang trốn trên trời!", sub: "Suỵt… bí mật: Trùm Cát Tuyến đang trốn trên trời!", hide: wipe().concat(["q1", "flipT"]) }),
           mix(T(76, "na"), T(77, "bin", { a: { hat: "cowboy", hatColor: "#6d4c41" } }), { who: "bin", say: "Thám tử báo thủ... vào cuộc!", sub: "Thám tử báo thủ… vào cuộc!" })
+        ] },
+
+      // =============== 4b. MÔ PHỎNG DỰNG HÌNH: TIẾP TUYẾN TẠI ĐIỂM · HAI TIẾP TUYẾN CẮT NHAU ===============
+      { bg: "classroom", trans: "iris",
+        cast: only({ thay: { x: 230, pose: "idle", face: "happy" }, bin: { x: 420, pose: "idle", face: "happy" }, na: { x: 560, pose: "idle", face: "happy" } }),
+        beats: [
+          mix(T(91, "thay"), { who: "thay", say: "Giờ thầy mô phỏng dựng hình bằng dụng cụ thật. Thứ nhất: dựng tiếp tuyến tại một điểm A của đường tròn.", sub: "Mô phỏng 1: dựng tiếp tuyến tại điểm A của (O)",
+            show: [panel("Mô phỏng 1 · Dựng tiếp tuyến tại điểm A")] }),
+          mix(T(31, "thay"), compIn(S1O, S1R, -40), { show: dot("m1O", S1O, "O", "left", 0.7, GOLD) }),
+          mix(T(80, "thay"), compCircle("m1c", S1O, S1R, -40, 1.6, GOLD), { show: dot("m1A", S1A, "A", "right", 1.6) }),
+          compOut(),
+          mix(T(6, "thay"), rulerIn(S1O, S1X), { who: "thay", say: "Bước một: dùng thước kẻ bán kính O A, kéo dài qua A.", sub: "Bước 1: kẻ bán kính OA (kéo dài qua A)" }),
+          pencilDraw("m1oa", S1O, S1X, 1.0, { color: BLUE }),
+          toolsOut(),
+          mix(T(32, "bin"), { who: "bin", say: "Bước hai để em! Đặt ê-ke: một cạnh góc vuông nằm trên O A, đỉnh góc vuông đúng tại A!", sub: "Bước 2: đặt ê-ke, cạnh góc vuông trên OA, đỉnh vuông tại A",
+            show: { id: "eke", type: "poly", screen: true, x: 0, y: 0, points: [S1A, [S1A[0] - 150 * u1[0], S1A[1] - 150 * u1[1]], [S1A[0] + 190 * v1[0], S1A[1] + 190 * v1[1]]], color: "#01579b", width: 4, fill: "rgba(129,212,250,.55)", fillAlpha: 1, at: 1.2, sfx: "click", z: 7 } }),
+          mix(T(41, "na"), { who: "na", say: "Bước ba: kẻ đường thẳng d theo cạnh góc vuông còn lại của ê-ke!", sub: "Bước 3: kẻ đường thẳng d theo cạnh còn lại của ê-ke" }, pencilDraw("m1d", S1d1, S1d2, 1.2, { color: "#4fc3f7" })),
+          mix({ hide: ["eke", "pcl"], show: [rmark("m1r", S1A, S1O, S1d2, 0.2), txt("m1dl", "d", S1d2[0] + 26, S1d2[1] + 10, { size: 62, color: "#4fc3f7", at: 0.3 })], fx: [{ type: "text", x: 1500, y: 260, text: "TING!", color: GOLD, dur: 1.0 }], sfx: [{ name: "ding" }], wait: 1.0 }),
+          mix(T(64, "thay"), { who: "thay", say: "Vì d đi qua điểm A của đường tròn và vuông góc với bán kính O A tại A... nên d là tiếp tuyến!", sub: "A \\in (O), d \\perp OA tại A ⇒ d là tiếp tuyến",
+            show: card("m1k", "A \\in (O),  d \\perp OA tại A  ⇒  d là tiếp tuyến", 690, { size: 64 }), anim: [box("m1k", 3.6)], wait: 6 }),
+          mix(T(53, "bin"), { hide: wipe(), wait: 0.8 }),
+          // ——— mô phỏng 2 ———
+          mix(T(27, "thay"), { who: "thay", say: "Thứ hai: từ điểm M nằm ngoài đường tròn, dựng hai tiếp tuyến M A và M B.", sub: "Mô phỏng 2: từ M ngoài (O), dựng hai tiếp tuyến MA, MB",
+            show: [panel("Mô phỏng 2 · Dựng hai tiếp tuyến từ điểm M"), circ("m2c", S2O, S2R, { dur: 1.0 }), dot("m2O", S2O, "O", "left", 0.8, GOLD), dot("m2M", S2M, "M", "right", 1.2)] }),
+          mix(T(6, "thay"), rulerIn(S2O, S2M), { who: "thay", say: "Bước một: nối O với M.", sub: "Bước 1: nối OM" }),
+          pencilDraw("m2om", S2O, S2M, 1.0, { color: "#bdbdbd" }),
+          toolsOut(),
+          mix(T(80, "na"), compIn(S2O, KR, -55), { who: "na", say: "Bước hai: dựng trung điểm I của O M bằng compa. Mở compa lớn hơn nửa O M, quay hai cung từ O và từ M.", sub: "Bước 2: dựng trung điểm I của OM bằng compa" }),
+          compArc("k1", S2O, KR, -55, -25, 0.7), compArc("k2", S2O, KR, 25, 55, 0.7),
+          compMv(S2M, KR, -155), compArc("k3", S2M, KR, -155, -125, 0.7), compArc("k4", S2M, KR, 125, 155, 0.7),
+          compOut(),
+          mix(rulerIn(K1, K2), { show: [dot("m2k1", K1, "", "right", 0.6, "#ce93d8"), dot("m2k2", K2, "", "right", 0.6, "#ce93d8")] }),
+          pencilDraw("m2kk", K1, K2, 1.0, { color: "#ce93d8", dash: true }),
+          mix(toolsOut(), { show: dot("m2I", S2I, "I", "right", 0.3, GREEN), fx: [{ type: "text", x: 1225, y: 470, text: "TRUNG ĐIỂM I!", color: GREEN, dur: 1.0 }] }),
+          mix(T(31, "bin"), compIn(S2I, S2d, 180), { who: "bin", say: "Bước ba để em! Kim compa tại I, mở tới O... quay một vòng!", sub: "Bước 3: vẽ đường tròn tâm I, bán kính IO" }),
+          compCircle("m2ci", S2I, S2d, 180, 2.2, "#ce93d8"),
+          mix(compOut(), { show: [dot("m2A", S2A, "A", "left", 0.2), dot("m2B", S2B, "B", "left", 0.5)], anim: [{ do: "flash", id: "m2A", at: 0.3, dur: 0.6, sfx: "ding" }, { do: "flash", id: "m2B", at: 0.6, dur: 0.6, sfx: "ding" }], fx: [{ type: "text", x: 1000, y: 230, text: "CẮT (O) TẠI A, B!", color: GOLD, dur: 1.2 }], wait: 1.4 }),
+          mix(T(41, "thay"), rulerIn(S2M, S2A), { who: "thay", say: "Bước bốn: kẻ M A và M B. Đó chính là hai tiếp tuyến!", sub: "Bước 4: kẻ MA, MB: hai tiếp tuyến cần dựng" }),
+          pencilDraw("m2ma", S2M, extend(S2M, S2A, 1.25), 0.9, { color: "#4fc3f7" }),
+          rulerMv(S2M, S2B),
+          pencilDraw("m2mb", S2M, extend(S2M, S2B, 1.25), 0.9, { color: "#4fc3f7" }),
+          mix(toolsOut(), { show: [seg("m2oa", S2O, S2A, { color: BLUE, dur: 0.4 }), seg("m2ob", S2O, S2B, { color: BLUE, dur: 0.4, at: 0.2 }), rmark("m2ra", S2A, S2O, S2M, 0.5), rmark("m2rb", S2B, S2O, S2M, 0.7)], sfx: [{ name: "tick", at: 0.5 }, { name: "tick", at: 0.7 }] }),
+          mix(T(43, "na"), { who: "na", say: "Vì sao? Vì I A bằng I O bằng I M, nên tam giác O A M có trung tuyến A I bằng nửa O M... nên vuông tại A! Suy ra M A vuông góc với O A.", sub: "IA = IO = IM ⇒ ΔOAM vuông tại A ⇒ MA \\perp OA",
+            show: card("m2k", "IA = IO = IM  ⇒  \\widehat{OAM} = 90°  ⇒  MA \\perp OA", 700, { size: 60 }), anim: [box("m2k", 5.0)], wait: 7 }),
+          mix(T(96, "bin"), T(52, "na"), { who: "bin", say: "Wow! Dựng hình bằng dụng cụ... đỉnh nóc kịch trần!", sub: "Wow! Dựng hình bằng dụng cụ… đỉnh nóc kịch trần!", hide: wipe() })
         ] },
 
       // =============== B. TRUY ĐUỔI TRÊN KHÔNG ===============

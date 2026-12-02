@@ -8,6 +8,8 @@ cast.json: {"thay": ["vi-VN-NamMinhNeural", "-4%", "-4Hz"], "na": ["vi-VN-HoaiMy
 Chạy được sau proxy (dùng biến HTTPS_PROXY và bộ chứng chỉ của máy nếu có). Giữ mức chỉnh cao độ vừa phải để lời vẫn rõ.
 """
 import asyncio
+import hashlib
+import shutil
 import json
 import os
 import pathlib
@@ -32,18 +34,23 @@ def main(html, out, castfile):
     tsv = subprocess.run([sys.executable, str(HERE / "export_mp4.py"), html, "--list"], capture_output=True, text=True).stdout
     jobs = [l.split("\t") for l in tsv.splitlines() if l.count("\t") == 2]
 
+    cache = out / "_cache"; cache.mkdir(exist_ok=True)
+    for old in out.glob("*.mp3"):
+        old.unlink()                       # mã câu đổi khi thêm/bớt cảnh → luôn ghi lại theo nội dung
+
     async def run():
         for sid, who, text in jobs:
-            fp = out / f"{sid}.mp3"
-            if fp.exists() and fp.stat().st_size > 1000:
-                continue
             v, rate, pitch = cast.get(who) or cast.get("default") or ["vi-VN-HoaiMyNeural", "+0%", "+0Hz"]
-            for attempt in range(4):
-                try:
-                    await edge_tts.Communicate(text, v, rate=rate, pitch=pitch, proxy=PROXY).save(str(fp)); break
-                except Exception as e:  # noqa: BLE001
-                    if attempt == 3: raise
-                    print("  thử lại", sid, str(e)[:80]); await asyncio.sleep(2 + attempt * 2)
+            key = hashlib.sha1(f"{v}|{rate}|{pitch}|{text}".encode("utf-8")).hexdigest()[:16]
+            cf = cache / f"{key}.mp3"
+            if not (cf.exists() and cf.stat().st_size > 1000):
+                for attempt in range(4):
+                    try:
+                        await edge_tts.Communicate(text, v, rate=rate, pitch=pitch, proxy=PROXY).save(str(cf)); break
+                    except Exception as e:  # noqa: BLE001
+                        if attempt == 3: raise
+                        print("  thử lại", sid, str(e)[:80]); await asyncio.sleep(2 + attempt * 2)
+            shutil.copyfile(cf, out / f"{sid}.mp3")
     asyncio.run(run())
     print(f"EDGE_OK {len(jobs)} câu → {out}")
 
