@@ -187,6 +187,10 @@ def sfx(name, dur=1.0, length=None):
             name = opts[i % len(opts)]
     if name in BANK:
         a = BANK[name]
+        if not length and name in ("type", "pencil", "chalk", "marker", "compass", "slide", "moto", "car", "heli", "drone", "applause") and dur:
+            length = max(0.25, float(dur))          # tiếng kéo dài theo đúng thời lượng chuyển động
+        if length and length * SR >= len(a):
+            a = np.tile(a, int(length * SR // len(a)) + 1)
         if length:
             a = a[: int(SR * length)].copy(); n = min(len(a) // 4, int(SR * 0.4)); a[-n:] *= np.linspace(1, 0, n)
         return a

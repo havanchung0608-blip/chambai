@@ -49,6 +49,38 @@ SOUNDS = {
     "slap":     ("tieng-bet-www_tiengdong_com.mp3", 0, None, 0.9, "tiếng bẹt"),
     "animepunch": ("anime-punch-sound-effect-www_tiengdong_com.mp3", 0, None, 0.9, "đấm kiểu anime"),
     "mystery":  ("nhac-nen-to-mo-bi-an-www_tiengdong_com.mp3", 0, None, 0.6, "tò mò bí ẩn"),
+    # —— mọi chuyển động có tiếng (bổ sung 12/2026) — "auto": tự bỏ khoảng lặng đầu rồi lấy đúng số giây ——
+    "type":     ("Am-thanh-tieng-go-ban-phim-may-tinh-www_tiengdong_com.mp3", "auto", 6.0, 0.6, "gõ bàn phím máy tính"),
+    "pencil":   ("Tieng-viet-but-chi-www_tiengdong_com.mp3", "auto", 5.0, 0.8, "viết bút chì"),
+    "chalk":    ("Tieng-viet-phan-tren-bang-den-www_tiengdong_com.mp3", "auto", 5.0, 0.8, "viết phấn bảng đen"),
+    "marker":   ("Tieng-viet-phan-tren-bang-den-www_tiengdong_com.mp3", "auto", 5.0, 0.7, "viết bảng"),
+    "compass":  ("Tieng-but-chi-va-but-viet-tren-giay-sot-soat-www_tiengdong_com.mp3", "auto", 5.0, 0.8, "compa quay, chì sột soạt"),
+    "slide":    ("Tieng-truot-day-xe-do-choi-tren-san-go-www_tiengdong_com.mp3", "auto", 2.0, 0.7, "thước trượt"),
+    "pop":      ("pop-sound-effect-www_tiengdong_com.mp3", "auto", 0.5, 0.7, "pop"),
+    "ding":     ("tieng-ding-hoat-hinh-vui-nhon-www_tiengdong_com.mp3", "auto", 1.5, 0.7, "ding hoạt hình"),
+    "tick":     ("Tieng-kim-giay-dong-ho-keu-www_tiengdong_com.mp3", "auto", 0.35, 0.7, "tích (kim giây)"),
+    "click":    ("Tieng-click-chuot-www_tiengdong_com.mp3", "auto", 0.3, 0.7, "click"),
+    "whoosh":   ("Am-thanh-bay-qua-vut-www_tiengdong_com.mp3", "auto", 1.2, 0.8, "vút bay qua"),
+    "jump":     ("Am-thanh-nhay-qua-www_tiengdong_com.mp3", "auto", 0.8, 0.7, "nhảy"),
+    "boing":    ("Tieng-nhay-lo-xo-nen-doi-lai-hoat-hinh-www_tiengdong_com.mp3", "auto", 1.2, 0.8, "lò xo boing"),
+    "land":     ("Tieng-nem-tui-gao-bao-tai-do-xuong-mat-dat-www_tiengdong_com.mp3", "auto", 0.6, 0.6, "tiếp đất"),
+    "step":     ("Tieng-buoc-chan-di-tren-nen-da-va-xi-mang-www_tiengdong_com.mp3", "auto", 0.28, 0.45, "một bước chân"),
+    "steprun":  ("tieng-buoc-chan-chay-bo-3d-chan-that-www_tiengdong_com.mp3", "auto", 0.25, 0.5, "bước chạy"),
+    "moto":     ("Tieng-gam-cua-dong-co-xe-may-ru-ga-chay-qua-www_tiengdong_com.mp3", "auto", 4.0, 0.7, "xe máy rú ga"),
+    "car":      ("Tieng-xe-o-to-chay-qua-lai-tren-duong-www_tiengdong_com.mp3", "auto", 4.0, 0.7, "ô tô chạy qua"),
+    "heli":     ("Tieng-may-bay-truc-thang-www_tiengdong_com.mp3", "auto", 5.0, 0.7, "trực thăng"),
+    "drone":    ("tieng-flycam-drone-bay-www_tiengdong_com.mp3", "auto", 4.0, 0.6, "drone bay"),
+    "applause": ("Tieng-vo-tay-www_tiengdong_com.mp3", "auto", 3.0, 0.6, "vỗ tay"),
+    "tada":     ("Tieng-tada-www_tiengdong_com.mp3", "auto", 2.0, 0.7, "tada"),
+    "shimmer":  ("am-thanh-anh-sao-lap-lanh-anh-sang-www_tiengdong_com.mp3", "auto", 1.5, 0.6, "lấp lánh"),
+    "correct":  ("Am-thanh-tra-loi-dung-chinh-xac-www_tiengdong_com.mp3", "auto", 2.0, 0.7, "trả lời đúng"),
+    "schoolbell": ("tieng-trong-tan-truong-ra-ve-www_tiengdong_com.mp3", "auto", 4.0, 0.8, "trống trường"),
+    "sword":    ("Tieng-rut-kiem-www-tiengdong_com.mp3", "auto", 1.2, 0.8, "rút kiếm"),
+    "toygun":   ("Tieng-sung-gia-sung-do-choi-www_tiengdong_com.mp3", "auto", 0.6, 0.6, "súng đồ chơi (bắn phấn)"),
+    "laser":    ("Tieng-sung-laser-www_tiengdong_com.mp3", "auto", 1.2, 0.7, "tia năng lượng / la-de"),
+    "camera":   ("tieng-bam-camera-lay-net-chup-anh-www_tiengdong_com.mp3", "auto", 1.0, 0.7, "chụp ảnh"),
+    "clang":    ("Tieng-thanh-kiem-chem-vao-kim-loai-1-tieng-www_tiengdong_com.mp3", "auto", 1.0, 0.7, "kiếm chạm kim loại (khiên)"),
+    "alarm":    ("Tieng-bip-bao-dong-www_tiengdong_com.mp3", "auto", 2.0, 0.6, "bíp báo động"),
     # —— nhạc nền (dùng film.music = "story" | "intro" | "tension" | "kungfu" | "mystery") ——
     "music_story":   ("Nhac-nen-ke-chuyen-www_tiengdong_com.mp3", 0, 120, 0.5, "nhạc nền kể chuyện"),
     "music_intro":   ("Nhac-intro-hay-nhat-www_tiengdong_com.mp3", 0, 100, 0.5, "nhạc intro sôi động"),
@@ -73,7 +105,10 @@ def fetch(force=False):
             pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", str(src), "-f", "f32le", "-ac", "1", "-ar", "44100", "-"],
                                  capture_output=True, check=True).stdout
             x = np.frombuffer(pcm, np.float32).copy()
-            x = x[int(a * 44100): int(b * 44100) if b else None]
+            if a == "auto":                       # bỏ khoảng lặng đầu, lấy đúng b giây
+                on = np.argmax(np.abs(x) > 0.04 * (np.abs(x).max() + 1e-9)); x = x[max(0, on - 200): on + int(b * 44100)]
+            else:
+                x = x[int(a * 44100): int(b * 44100) if b else None]
             x *= (0.7 / (np.abs(x).max() + 1e-9)) * vol           # chuẩn hoá đỉnh ≈ -3 dB
             n = min(len(x) // 4, 660); x[:n] *= np.linspace(0, 1, n); x[-n:] *= np.linspace(1, 0, n)  # chống "bụp"
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", "44100", "-ac", "1", "-i", "-", str(out)],

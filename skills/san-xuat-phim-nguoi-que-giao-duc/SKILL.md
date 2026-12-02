@@ -40,6 +40,14 @@ Phân biệt với skill khác:
 
 Gọi các script bằng đường dẫn tuyệt đối tới thư mục skill (ví dụ `python3 <skill>/scripts/build_film.py ...`).
 
+## Bổ sung 12/2026 (thầy Chung đã dùng và duyệt)
+- **Kịch bản trước, phim sau:** phim nhiều nhân vật → dùng skill `kich-ban-phim-nguoi-que` (Word có Equation + PDF + mp3 nghe thử giọng), chờ thầy duyệt rồi mới dựng.
+- **Giọng đọc rõ tiếng Việt, miễn phí:** Microsoft Edge theo từng vai: `python3 scripts/tts_edge_cast.py phim.html THU_MUC cast.json` rồi `export_mp4.py … --voice-dir THU_MUC` (cast.json: `{"thay": ["vi-VN-NamMinhNeural", "-2%", "+0Hz"], …}`). Nhấn nhá bằng dấu câu trong `say` ("…", "!", tách câu ngắn).
+- **Âm thanh 100 % TiengDong.com:** `fetch_tiengdong.py` có 61 tiếng (đấm, đá, gõ phím, bút chì, phấn, thước trượt, compa, tích tắc, bước chân, xe máy, ô tô, trực thăng, drone, rút kiếm, súng đồ chơi, la-de, vỗ tay, trống trường, nhạc nền…). Thiếu tiếng nào: `python3 scripts/tim_tiengdong.py "từ khoá"` → thêm dòng SOUNDS (`"auto"`, số giây) → chạy lại fetch. Kiểm tra mọi tên `sfx` của phim đều có trong bộ (xem mục kiểm tra ở `references/film-api.md`).
+- **Công thức chuẩn LaTeX** cả trên bảng lẫn phụ đề (`\frac`, `\sqrt`, `\hat{A}`, `\sin`, `\cos`…; phụ đề có công thức thì viết ngắn một dòng).
+- **Khổ hình:** mặc định 16:9; khổ dọc 9:16 bằng `size: [1080, 1920], ground: 1700`.
+- **Bộ 200 hành động** (100 tư thế lớp học + 100 pha hành động: ra chưởng, kéo thả công thức, bay nhảy, xe, trực thăng, dù, jetpack, slow-motion, tua nhanh…) với nhãn đối chiếu góc màn hình: mẫu `examples/tiep-tuyen-challenge.film.js`, tra cứu `references/film-api.md` mục 13.
+
 ## Quy trình
 
 ### 1. Nắm yêu cầu (ngắn gọn)
