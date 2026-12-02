@@ -159,3 +159,11 @@ Tiếng thật TiengDong.com (sau khi chạy `fetch_tiengdong.py`): `punch` (t�
 - `laptop` (nhìn ngang, màn hình quay về bên trái), `desk` (bàn làm việc; mặt bàn cao `h`). Tư thế `sittype` (ngồi gõ phím, tự có ghế).
 - Tiếng mới: `type` (gõ phím suốt `dur`; dùng cho `text` `anim: "write"` → chữ hiện dần kèm tiếng gõ), `slide` (thước trượt), `pencil` (bút chì kẻ), `compass` (compa quay).
 - Mẫu đầy đủ: `examples/canh-huyen-duong-kinh-doc.film.js` (mở đầu hài + 4 định lí, thước – bút chì – compa, lời giải gõ dần).
+
+## 13. Bộ 200 hành động (100 tư thế lớp học + 100 pha hành động)
+- Tư thế mới: `crossarms, akimbo, shakehead, slip, fallback, pointdown, spread, shh, tiptoe, panic, rolllaugh, sitsleep, scratch, coolpose, dodge, megaphone, highfive, handshake, present, holdup, measure` (lớp học) và `land3, slidedodge, swordup, swing, throw, windup, shoot, shieldup, sweep, knee, elbow, grab, liftup, stomp, carry, cling, climb, hang, crouch, fly, ride, charge, beam, powerup, glide` (hành động).
+- Đồ cầm tay mới (`hold`): `compass, setsquare, calculator, notebook, protractor, magnifier, camera, megaphone, pompom, boardA… (biển chữ), pyramid, clapper, chalkgun, shuriken, bomb, controller, umbrella, hook`.
+- Đạo cụ mới: `wall, rope (swing), bar, ladder, fence, car, moto (box), drone, heli (ladder), parachute, glider, jetpack, trap`.
+- Hiệu ứng `fx` mới: `boom` (nổ), `beam` (tia chưởng tới x2, y2), `bubble` (khiên năng lượng), `slash` (vệt chém); emote `sweat`.
+- Nhịp có `tag: ["H24 · Đá xoay", …]` → nhãn nhỏ góc trái (xanh T, đỏ H); `banner: { text, tint }` → băng chữ toàn khung (slow-motion, tua nhanh). `FILM.tags: false` để tắt nhãn.
+- Mẫu đầy đủ: `examples/tiep-tuyen-challenge.film.js` (bảng mã → hàm `T(n, ai)` và `A(n, ai, tuỳ chọn)` sinh nhịp, hàm `mix` ghép nhiều hành động trong một nhịp).
