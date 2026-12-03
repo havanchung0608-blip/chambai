@@ -9,6 +9,12 @@ def launch(p):
     try:
         return p.chromium.launch()
     except Exception as first:  # noqa: BLE001
+        # ưu tiên bản "headless shell" (vẽ canvas nhanh gấp nhiều lần bản Chrome đầy đủ --headless=new)
+        for hs in sorted(glob.glob("/opt/pw-browsers/chromium_headless_shell-*/chrome-headless-shell-linux*/chrome-headless-shell"), reverse=True):
+            try:
+                return p.chromium.launch(executable_path=hs, args=["--no-sandbox"])
+            except Exception:  # noqa: BLE001
+                pass
         cands = [os.environ.get("CHROME_PATH", "")]
         cands += sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"), reverse=True)
         cands += ["/opt/pw-browsers/chromium", shutil.which("chromium") or "", shutil.which("google-chrome") or "",

@@ -18,6 +18,7 @@ import asyncio
 import base64
 import json
 import math
+import os
 import pathlib
 import shutil
 import subprocess
@@ -417,8 +418,18 @@ def main():
                "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", str(wav),
                "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
                "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", a.out]
-        ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         nframes = int(math.ceil(total * a.fps))
+        if shutil.which("node") and os.environ.get("STICKFILM_NODE", "1") != "0":   # vẽ bằng Playwright Node (nhanh, ổn định)
+            tj, lj = tmp / "timing.json", tmp / "lips.json"
+            tj.write_text(json.dumps(timing if files else {})); lj.write_text(json.dumps(lips if files else {}))
+            b.close()
+            nd = subprocess.Popen(["node", str(pathlib.Path(__file__).resolve().parent / "render_frames.cjs"), str(html), str(tj), str(lj), str(a.fps), str(nframes)], stdout=subprocess.PIPE)
+            ffr = subprocess.run(cmd, stdin=nd.stdout); nd.wait()
+            shutil.rmtree(tmp, ignore_errors=True)
+            if ffr.returncode or nd.returncode:
+                sys.exit(f"ffmpeg/node lỗi: ffmpeg={ffr.returncode} node={nd.returncode}")
+            print("Đã xuất:", a.out); return
+        ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         BATCH = 12
         for f0 in range(0, nframes, BATCH):
             ts = [i / a.fps for i in range(f0, min(nframes, f0 + BATCH))]

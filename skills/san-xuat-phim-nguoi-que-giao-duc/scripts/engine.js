@@ -599,15 +599,15 @@
       ctx.strokeStyle = "#fff59d"; ctx.lineWidth = 7; for (let i = 0; i < 12; i++) { const an = (i / 12) * Math.PI * 2; ctx.beginPath(); ctx.moveTo(Math.cos(an) * R0, Math.sin(an) * R0); ctx.lineTo(Math.cos(an) * R0 * 1.5, Math.sin(an) * R0 * 1.5); ctx.stroke(); }
     } else if (f.type === "beam") {   // tia năng lượng (chưởng) từ (x,y) tới (x2,y2)
       const L = Math.hypot(f.x2 - x, f.y2 - y), an = Math.atan2(f.y2 - y, f.x2 - x), grow = Math.min(1, k * 4); ctx.rotate(an); ctx.globalAlpha = Math.min(1, a * 1.5);
-      const col = f.color || "#4fc3f7", w = (f.w || 46) * (1 + 0.15 * Math.sin(f.el * 40)); ctx.shadowColor = col; ctx.shadowBlur = 40; ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(L * grow / 2, 0, L * grow / 2, w, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(L * grow / 2, 0, L * grow / 2, w * 0.4, 0, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+      const col = f.color || "#4fc3f7", w = (f.w || 46) * (1 + 0.15 * Math.sin(f.el * 40)); ctx.globalAlpha *= 0.35; ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(L * grow / 2, 0, L * grow / 2 + 20, w * 1.7, 0, 0, 7); ctx.fill(); ctx.globalAlpha /= 0.35; ctx.beginPath(); ctx.ellipse(L * grow / 2, 0, L * grow / 2, w, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(L * grow / 2, 0, L * grow / 2, w * 0.4, 0, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
     } else if (f.type === "bubble") {   // khiên năng lượng quanh nhân vật
-      const col = f.color || "#80deea"; ctx.globalAlpha = Math.min(1, a * 1.4) * 0.8; ctx.strokeStyle = col; ctx.fillStyle = col.length === 7 ? col + "33" : col; ctx.lineWidth = 8; ctx.shadowColor = col; ctx.shadowBlur = 30; ctx.beginPath(); ctx.ellipse(0, 40, 170, 250, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+      const col = f.color || "#80deea"; ctx.globalAlpha = Math.min(1, a * 1.4) * 0.8; ctx.strokeStyle = col; ctx.fillStyle = col.length === 7 ? col + "33" : col; ctx.lineWidth = 8; ctx.beginPath(); ctx.ellipse(0, 40, 170, 250, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.globalAlpha *= 0.35; ctx.lineWidth = 24; ctx.stroke(); ctx.globalAlpha /= 0.35;
       for (let i = 0; i < 6; i++) { const an = (i / 6) * Math.PI * 2; ctx.beginPath(); ctx.moveTo(Math.cos(an) * 60, 40 + Math.sin(an) * 90); ctx.lineTo(Math.cos(an + 1) * 60, 40 + Math.sin(an + 1) * 90); ctx.stroke(); }
     } else if (f.type === "slash") {   // vệt chém kiếm hình cung
-      ctx.globalAlpha = a; ctx.strokeStyle = f.color || "#ff1744"; ctx.lineWidth = 16; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 24; const r = f.r || 140, s0 = rad(f.a0 == null ? -60 : f.a0), s1 = rad(f.a1 == null ? 120 : f.a1); ctx.beginPath(); ctx.arc(0, 0, r, s0, s0 + (s1 - s0) * Math.min(1, k * 3)); ctx.stroke(); ctx.shadowBlur = 0;
+      ctx.globalAlpha = a; ctx.strokeStyle = f.color || "#ff1744"; ctx.lineWidth = 16; const r = f.r || 140, s0 = rad(f.a0 == null ? -60 : f.a0), s1 = rad(f.a1 == null ? 120 : f.a1); ctx.beginPath(); ctx.arc(0, 0, r, s0, s0 + (s1 - s0) * Math.min(1, k * 3)); ctx.stroke(); ctx.shadowBlur = 0;
     } else if (f.type === "aura") {   // vận công: vòng khí lan ra + tia bốc lên
-      const col = f.color || "#ffd54f"; ctx.globalAlpha = a; ctx.shadowColor = col; ctx.shadowBlur = 30; ctx.strokeStyle = col;
-      for (let i = 0; i < 3; i++) { const kk = (k * 2 + i / 3) % 1; ctx.lineWidth = 10 * (1 - kk); ctx.globalAlpha = a * (1 - kk); ctx.beginPath(); ctx.ellipse(0, 0, 120 + 260 * kk, 170 + 300 * kk, 0, 0, 7); ctx.stroke(); }
+      const col = f.color || "#ffd54f"; ctx.globalAlpha = a; ctx.strokeStyle = col;
+      for (let i = 0; i < 3; i++) { const kk = (k * 2 + i / 3) % 1; ctx.lineWidth = 26 * (1 - kk); ctx.globalAlpha = a * (1 - kk) * 0.3; ctx.beginPath(); ctx.ellipse(0, 0, 120 + 260 * kk, 170 + 300 * kk, 0, 0, 7); ctx.stroke(); ctx.lineWidth = 9 * (1 - kk); ctx.globalAlpha = a * (1 - kk); ctx.stroke(); }
       ctx.globalAlpha = a; ctx.lineWidth = 6; for (let i = 0; i < 12; i++) { const xx = (hash(i * 1.7) - 0.5) * 300, yy = 200 - ((k * 900 + hash(i) * 400) % 520); ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx, yy - 70); ctx.stroke(); }
       ctx.shadowBlur = 0;
     } else if (f.type === "speed") {
@@ -952,7 +952,7 @@
     ctx.restore();
   }
   const ANIM_SFX = { create: "shimmer", write: "marker", transform: "whoosh", indicate: "ding", circumscribe: "swish", flash: "pop", grow: "pop", uncreate: "swish2" };
-  let DARK = false, LBOX = 0;
+  let DARK = false, LBOX = 0, BLURC = null;
 
   /* ---------------------------- phông nền ---------------------------- */
   const BOARDS = {
@@ -1663,13 +1663,20 @@
     const dof = C.dof != null ? C.dof : film.dof ? clamp((C.zoom - 1.4) * 3.2, 0, 7) : 0;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = "none";
     ctx.fillStyle = (L && L.base) || BGBASE[bg] || "#fbf8f1"; ctx.fillRect(0, 0, W, H);
-    const layer = (p, fn, blur) => { ctx.save(); applyCam(ctx, C, p); if (blur > 0.4) ctx.filter = `blur(${blur.toFixed(1)}px)`; fn(); ctx.restore(); ctx.filter = "none"; };
+    // lớp nhoè: vẽ vào canvas nhỏ rồi phóng to (nhoè tự nhiên) — nhanh hơn ctx.filter blur hàng chục lần khi không có GPU
+    const layer = (p, fn, blur) => {
+      if (!(blur > 0.4)) { ctx.save(); applyCam(ctx, C, p); fn(ctx); ctx.restore(); return; }
+      const k = clamp(1.6 / blur, 0.12, 0.6), w = Math.ceil(W * k), h = Math.ceil(H * k);
+      if (!BLURC || BLURC.width !== w || BLURC.height !== h) { BLURC = document.createElement("canvas"); BLURC.width = w; BLURC.height = h; }
+      const g = BLURC.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(k, 0, 0, k, 0, 0); g.save(); applyCam(g, C, p); fn(g); g.restore();
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(BLURC, 0, 0, W, H); ctx.restore();
+    };
     if (L) {
-      if (L.far) layer(L.farP || 0.18, () => L.far(ctx, life), dof);
-      if (L.mid) layer(L.midP || 0.5, () => L.mid(ctx, life), dof * 0.65);
-      if (L.main) layer(1, () => L.main(ctx, life), dof * 0.22);
+      if (L.far) layer(L.farP || 0.18, (g) => L.far(g, life), dof);
+      if (L.mid) layer(L.midP || 0.5, (g) => L.mid(g, life), dof * 0.65);
+      if (L.main) layer(1, (g) => L.main(g, life), dof * 0.22);
     } else {
-      layer(1, () => { const fn = BG[bg] || BG.paper; if (BOARDS[bg]) fn(ctx, life); else for (let k = -1; k <= 1; k++) { ctx.save(); ctx.translate(k * W, 0); fn(ctx, life); ctx.restore(); } }, dof * 0.22);
+      layer(1, (g) => { const fn = BG[bg] || BG.paper; if (BOARDS[bg]) fn(g, life); else for (let k = -1; k <= 1; k++) { g.save(); g.translate(k * W, 0); fn(g, life); g.restore(); } }, dof * 0.22);
     }
     ctx.save(); applyCam(ctx, C, 1);
     const board = BOARDS[bg];
@@ -1756,7 +1763,7 @@
     S.fxs.forEach((f) => drawFx(ctx, f, S));
     ctx.restore();
     // lớp tiền cảnh (gần máy quay, trôi nhanh hơn → cảm giác 3D)
-    if (L && L.fg && src.fg !== false) layer(L.fgP || 1.45, () => L.fg(ctx, life), Math.max(2.5, dof));
+    if (L && L.fg && src.fg !== false) layer(L.fgP || 1.45, (g) => L.fg(g, life), Math.max(2.5, dof));
     // nhoè chuyển động khi lia máy nhanh (whip pan)
     if (C.blur > 0.8) {
       if (!OFFC) { OFFC = document.createElement("canvas"); OFFC.width = W; OFFC.height = H; }
