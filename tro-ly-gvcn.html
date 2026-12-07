@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trợ lý hồ sơ GVCN</title>
+<meta name="claude:search" content="Công cụ soạn nhanh hồ sơ giáo viên chủ nhiệm THCS: nhận xét học sinh hàng loạt theo mức Tốt, Khá, Đạt, Chưa đạt; biên bản họp phụ huynh; kế hoạch chủ nhiệm tháng; kịch bản tiết sinh hoạt lớp. Nhập thông tin vào biểu mẫu, xem trước bản in trên trang giấy và sao chép sang Word.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tidy, practical school-office tool, calm and formal
+   IDEA: a Vietnamese homeroom register (sổ chủ nhiệm) with a red stamp
+   PICTURE: the live A4 paper preview of the document being drafted
+   COLOUR and TYPE: navy ink band, white paper, red stamp accent; Be Vietnam Pro UI, Times New Roman paper
+   LAYOUT: tabs on top, form left, paper right; stacked on narrow screens */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f6,#0e1420);--ink:light-dark(#152033,#e6ebf3);--muted:light-dark(#5a6578,#9aa6b8);
+--card:light-dark(#fff,#172033);--line:light-dark(#d5dbe5,#2a3650);--navy:#14305e;--red:#c8102e;--field:light-dark(#fff,#0f1726)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:22px max(5vw,16px) 0}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.stamp{width:58px;height:58px;border:3px solid var(--red);border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--red);font-weight:700;font-size:13px;line-height:1.1;text-align:center;transform:rotate(-8deg);flex:none}
+h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.05;text-wrap:balance}
+.sub{margin:4px 0 0;color:#c9d5ea;font-size:15px}
+nav{display:flex;gap:6px;margin-top:18px;overflow-x:auto}
+nav button{flex:none;border:0;background:transparent;color:#c9d5ea;font:600 16px "Be Vietnam Pro",sans-serif;padding:12px 18px;border-radius:10px 10px 0 0;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav button:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+main{padding:24px max(5vw,16px) 48px;max-width:1400px;margin:auto}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h2{margin:0 0 4px;font-size:21px}.hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,textarea,select{width:100%;font:16px "Be Vietnam Pro",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);min-height:44px}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 12px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{border:0;border-radius:10px;padding:10px 18px;font:600 16px "Be Vietnam Pro",sans-serif;cursor:pointer;min-height:44px;background:var(--navy);color:#fff}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.red{background:var(--red)}
+.paperwrap{position:sticky;top:12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .msg{color:var(--muted);font-size:14px}
+.paper{background:#fff;color:#000;border-radius:4px;box-shadow:0 1px 2px #0002,0 12px 30px #0003;padding:clamp(18px,4vw,48px);font:17px/1.5 "Times New Roman",Times,serif;max-height:78vh;overflow:auto}
+.paper h3{text-align:center;font-size:19px;margin:10px 0 4px}.paper .c{text-align:center}.paper .i{font-style:italic}
+.paper table{border-collapse:collapse;width:100%;font-size:16px}.paper td,.paper th{border:1px solid #000;padding:5px 7px;vertical-align:top}
+.paper .hd{display:grid;grid-template-columns:1fr 1.8fr;gap:8px;text-align:center;font-size:15px}.paper .hd b{white-space:nowrap}
+.paper p{margin:4px 0;text-align:justify}.paper .sig{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-top:18px}
+.empty{color:#777;text-align:center;padding:60px 10px;font-family:"Be Vietnam Pro",sans-serif}
+[hidden]{display:none!important}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.paperwrap{position:static}.paper{max-height:none}}
+@media(prefers-reduced-motion:no-preference){.paper{transition:opacity .2s}.paper.flash{opacity:.4}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="stamp">GVCN</div>
+    <div><h1>Trợ lý hồ sơ giáo viên chủ nhiệm</h1><p class="sub">Nhập vài dòng, nhận văn bản hoàn chỉnh, sao chép thẳng sang Word.</p></div></div>
+  <nav role="tablist">
+    <button role="tab" data-t="nx" aria-selected="true">Nhận xét học sinh</button>
+    <button role="tab" data-t="bb" aria-selected="false">Biên bản họp phụ huynh</button>
+    <button role="tab" data-t="kh" aria-selected="false">Kế hoạch tháng</button>
+    <button role="tab" data-t="sh" aria-selected="false">Kịch bản sinh hoạt lớp</button>
+  </nav>
+</header>
+<main><div class="grid">
+<section class="card">
+  <div data-p="nx">
+    <h2>Nhận xét học sinh hàng loạt</h2>
+    <p class="hint">Mỗi dòng một học sinh: <b>Họ tên ; Mức ; Ghi chú riêng</b> (ghi chú không bắt buộc). Mức: T (Tốt), K (Khá), Đ (Đạt), CĐ (Chưa đạt). Có thể dán thẳng từ Excel.</p>
+    <div class="row"><div><label for="nxLop">Lớp</label><input id="nxLop" value="8A1"></div>
+      <div><label for="nxKy">Thời điểm</label><select id="nxKy"><option>Giữa học kì I</option><option selected>Cuối học kì I</option><option>Giữa học kì II</option><option>Cuối năm học</option></select></div></div>
+    <label for="nxDs">Danh sách học sinh</label>
+    <textarea id="nxDs" style="min-height:210px">Nguyễn Minh An ; T ; Đạt giải Ba HSG Toán cấp trường
+Trần Bảo Châu ; K
+Lê Gia Huy ; T
+Phạm Thu Hà ; Đ ; Hay quên đồ dùng học tập
+Võ Đức Khang ; K
+Hoàng Ngọc Lan ; CĐ</textarea>
+    <p class="hint" style="margin-top:8px">Dữ liệu mẫu: thầy xóa đi và dán danh sách lớp mình.</p>
+    <div class="btns"><button class="btn" id="nxGo">Tạo nhận xét</button><button class="btn alt" id="nxMix">Đổi cách diễn đạt</button></div>
+  </div>
+  <div data-p="bb" hidden>
+    <h2>Biên bản họp phụ huynh</h2>
+    <p class="hint">Điền thông tin cuộc họp, văn bản bên phải tự cập nhật.</p>
+    <label for="bbTruong">Tên trường</label><input id="bbTruong" value="TRƯỜNG THCS ………………">
+    <div class="row"><div><label for="bbLop">Lớp</label><input id="bbLop" value="8A1"></div>
+      <div><label for="bbKy">Kì họp</label><select id="bbKy"><option>Đầu năm học</option><option selected>Cuối học kì I</option><option>Cuối năm học</option></select></div>
+      <div><label for="bbNh">Năm học</label><input id="bbNh" value="2026 – 2027"></div></div>
+    <div class="row"><div><label for="bbNgay">Ngày họp</label><input id="bbNgay" type="date"></div>
+      <div><label for="bbGio">Giờ bắt đầu</label><input id="bbGio" value="7 giờ 30 phút"></div>
+      <div><label for="bbKt">Giờ kết thúc</label><input id="bbKt" value="9 giờ 30 phút"></div></div>
+    <label for="bbDd">Địa điểm</label><input id="bbDd" value="Phòng học lớp 8A1">
+    <div class="row"><div><label for="bbCt">Chủ trì (GVCN)</label><input id="bbCt" value="Hà Văn Chung"></div>
+      <div><label for="bbTk">Thư kí</label><input id="bbTk" value=""></div></div>
+    <div class="row"><div><label for="bbCo">Số PH có mặt</label><input id="bbCo" type="number" value="38"></div>
+      <div><label for="bbTs">Tổng số PH</label><input id="bbTs" type="number" value="42"></div></div>
+    <label for="bbNd">Tình hình lớp, kết quả học tập, rèn luyện (mỗi ý một dòng)</label>
+    <textarea id="bbNd">Sĩ số 42 học sinh, duy trì sĩ số 100%.
+Kết quả học tập: Tốt …, Khá …, Đạt …, Chưa đạt …
+Kết quả rèn luyện: Tốt …, Khá …, Đạt …, Chưa đạt …
+Ưu điểm: đa số học sinh ngoan, tích cực tham gia phong trào.
+Tồn tại: một số em chưa chuẩn bị bài ở nhà, còn nói chuyện riêng.</textarea>
+    <label for="bbKh">Kế hoạch thời gian tới (mỗi ý một dòng)</label>
+    <textarea id="bbKh">Duy trì nề nếp, phụ đạo học sinh chưa đạt.
+Phối hợp gia đình theo dõi việc tự học ở nhà.</textarea>
+    <label for="bbYk">Ý kiến phụ huynh (mỗi ý một dòng)</label>
+    <textarea id="bbYk">PH em …: đề nghị giáo viên thông báo kịp thời khi học sinh vắng học.</textarea>
+    <label for="bbKl">Kết luận, thống nhất</label>
+    <textarea id="bbKl">Phụ huynh thống nhất với các nội dung GVCN đã báo cáo và cam kết phối hợp chặt chẽ với nhà trường.</textarea>
+  </div>
+  <div data-p="kh" hidden>
+    <h2>Kế hoạch chủ nhiệm tháng</h2>
+    <p class="hint">Chọn tháng, chủ điểm và hoạt động trọng tâm được gợi ý sẵn; thầy sửa lại theo kế hoạch của trường.</p>
+    <div class="row"><div><label for="khLop">Lớp</label><input id="khLop" value="8A1"></div>
+      <div><label for="khThang">Tháng</label><select id="khThang"></select></div>
+      <div><label for="khNh">Năm học</label><input id="khNh" value="2026 – 2027"></div></div>
+    <label for="khCd">Chủ điểm</label><input id="khCd">
+    <label for="khMt">Mục tiêu (mỗi ý một dòng)</label><textarea id="khMt"></textarea>
+    <label for="khT">Nội dung theo tuần (mỗi dòng một tuần)</label><textarea id="khT" style="min-height:150px"></textarea>
+    <label for="khBp">Biện pháp (mỗi ý một dòng)</label><textarea id="khBp"></textarea>
+    <label for="khGv">GVCN</label><input id="khGv" value="Hà Văn Chung">
+  </div>
+  <div data-p="sh" hidden>
+    <h2>Kịch bản tiết sinh hoạt lớp</h2>
+    <p class="hint">Điền sơ kết tuần, kịch bản phân thời gian tự sinh ra.</p>
+    <div class="row"><div><label for="shLop">Lớp</label><input id="shLop" value="8A1"></div>
+      <div><label for="shTuan">Tuần</label><input id="shTuan" value="14"></div>
+      <div><label for="shTg">Thời lượng (phút)</label><input id="shTg" type="number" value="45" min="20" max="90"></div></div>
+    <label for="shUd">Ưu điểm trong tuần</label><textarea id="shUd">Đi học đầy đủ, đúng giờ.
+Tổ 2 làm vệ sinh lớp sạch sẽ.</textarea>
+    <label for="shTt">Tồn tại</label><textarea id="shTt">Một số bạn chưa làm bài tập Toán.
+Còn nói chuyện riêng trong giờ Ngữ văn.</textarea>
+    <label for="shTd">Tuyên dương</label><input id="shTd" value="Nguyễn Minh An, Tổ 2">
+    <label for="shNn">Nhắc nhở</label><input id="shNn" value="Lê Gia Huy (quên khăn quàng)">
+    <label for="shCd">Chủ đề sinh hoạt</label><input id="shCd" value="Tri ân thầy cô – Rèn thói quen tự học">
+    <label for="shHd">Hoạt động theo chủ đề</label><textarea id="shHd">Chia sẻ: mỗi tổ kể một kỉ niệm đẹp với thầy cô.
+Trò chơi “Ai nhanh hơn” ôn kiến thức tuần.
+Mỗi bạn viết một mục tiêu tự học cho tuần tới.</textarea>
+    <label for="shKh">Kế hoạch tuần tới</label><textarea id="shKh">Thi đua “Tuần học tốt”.
+Hoàn thành bài tập trước giờ học.</textarea>
+  </div>
+</section>
+<section class="paperwrap">
+  <div class="bar"><button class="btn red" id="copy">Sao chép sang Word</button><button class="btn alt" id="dl">Tải file Word</button><span class="msg" id="msg" role="status"></span></div>
+  <div class="paper" id="paper"></div>
+</section>
+</div></main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const paper=$('paper');let tab='nx',mix=0;
+const store={get(k){try{return localStorage.getItem('gvcn_'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('gvcn_'+k,v)}catch(e){}}};
+
+/* ---------- Nhận xét ---------- */
+const BANK={
+T:{n:'Tốt',hoc:['Học tập chăm chỉ, tiếp thu bài nhanh, tích cực phát biểu xây dựng bài.','Có ý thức tự học tốt, nắm vững kiến thức và vận dụng linh hoạt vào bài tập.','Tư duy nhanh, trình bày bài khoa học, kết quả học tập tốt.','Chủ động, sáng tạo trong học tập, tích cực hỗ trợ bạn cùng tiến bộ.'],
+ ren:['Ngoan, lễ phép, chấp hành tốt nội quy lớp học.','Có tinh thần trách nhiệm, đoàn kết, hòa đồng với bạn bè.','Gương mẫu, tích cực tham gia các phong trào của lớp và trường.','Trung thực, tự giác, biết quan tâm giúp đỡ mọi người.'],
+ kh:['Tiếp tục phát huy, mạnh dạn thử sức ở các cuộc thi học sinh giỏi.','Cần duy trì phong độ và phát huy vai trò nòng cốt của lớp.','Hãy giữ vững thành tích và tìm hiểu thêm kiến thức nâng cao.']},
+K:{n:'Khá',hoc:['Có ý thức học tập, nắm được kiến thức cơ bản, kết quả học tập khá.','Chịu khó học bài, làm bài đầy đủ; một số nội dung vận dụng còn chậm.','Tiếp thu bài khá, đôi khi chưa mạnh dạn phát biểu ý kiến.'],
+ ren:['Ngoan, lễ phép, thực hiện tốt nội quy.','Hòa đồng với bạn bè, tham gia đầy đủ các hoạt động của lớp.','Có ý thức tự giác, biết lắng nghe và tiếp thu góp ý.'],
+ kh:['Cần mạnh dạn hơn, chủ động hỏi khi chưa hiểu bài để tiến bộ hơn.','Cần đầu tư thêm thời gian ôn luyện để đạt kết quả cao hơn.','Cố gắng rèn tính cẩn thận khi làm bài để vươn lên mức Tốt.']},
+D:{n:'Đạt',hoc:['Đã có cố gắng trong học tập, nắm được phần lớn kiến thức cơ bản.','Tiếp thu bài còn chậm, việc chuẩn bị bài ở nhà chưa đều.','Kết quả học tập đạt yêu cầu, một số môn còn hạn chế.'],
+ ren:['Chấp hành nội quy tương đối tốt, đôi lúc còn chưa tập trung.','Biết vâng lời thầy cô, hòa nhã với bạn bè.','Có tham gia hoạt động của lớp nhưng chưa thật tích cực.'],
+ kh:['Cần tập trung nghe giảng, làm bài tập đầy đủ và học nhóm cùng bạn.','Cần lập thời gian biểu tự học ở nhà, gia đình phối hợp nhắc nhở thêm.','Cần chăm chỉ và tự giác hơn; thầy cô tin em sẽ tiến bộ.']},
+CD:{n:'Chưa đạt',hoc:['Chưa chú ý trong học tập, kiến thức cơ bản còn hổng nhiều.','Chưa chuẩn bị bài đầy đủ, kết quả học tập chưa đạt yêu cầu.'],
+ ren:['Còn vi phạm nội quy, cần rèn ý thức tự giác.','Chưa tích cực tham gia hoạt động chung của lớp.'],
+ kh:['Cần nghiêm túc khắc phục; giáo viên và gia đình sẽ phối hợp kèm cặp thêm.','Cần cố gắng nhiều hơn, tham gia phụ đạo và nhờ bạn bè giúp đỡ.']}};
+function lvl(s){const t=String(s||'').trim().toLowerCase().normalize('NFC');
+  if(/^(cđ|cd|chưa đạt|chua dat)$/.test(t))return'CD';if(/^(t|tốt|tot)$/.test(t))return'T';if(/^(k|khá|kha)$/.test(t))return'K';if(/^(đ|d|đạt|dat)$/.test(t))return'D';return null}
+function parseDs(){return lines($('nxDs').value).map(l=>{const p=l.split(/\t|;|\|/).map(x=>x.trim());
+  let ten=p[0],lv=lvl(p[1]);if(!lv){const m=ten.match(/^(.*?)[\s\-–]+(t|k|đ|d|cđ|cd|tốt|khá|đạt|chưa đạt)$/i);if(m){ten=m[1];lv=lvl(m[2])}}
+  return{ten:ten.replace(/^\d+[.)]\s*/,''),lv,ghi:p.slice(2).join('; ')}})}
+function nx(){const ds=parseDs();if(!ds.length)return'<p class="empty">Chưa có học sinh nào trong danh sách.</p>';
+  const rows=ds.map((h,i)=>{if(!h.lv)return`<tr><td>${i+1}</td><td>${esc(h.ten)}</td><td>?</td><td><i>Chưa rõ mức đánh giá: thầy ghi T, K, Đ hoặc CĐ.</i></td></tr>`;
+    const b=BANK[h.lv],k=i+mix;const t=[b.hoc[k%b.hoc.length],b.ren[(k*2+1)%b.ren.length]];if(h.ghi)t.push(h.ghi.replace(/\.?$/,'.'));t.push(b.kh[(k+mix)%b.kh.length]);
+    return`<tr><td style="text-align:center">${i+1}</td><td>${esc(h.ten)}</td><td style="text-align:center">${b.n}</td><td>${esc(t.join(' '))}</td></tr>`}).join('');
+  const cnt=k=>ds.filter(h=>h.lv===k).length;
+  return`<h3>NHẬN XÉT HỌC SINH LỚP ${esc($('nxLop').value.toUpperCase())}</h3><p class="c i">${esc($('nxKy').value)}</p>
+  <table><thead><tr><th style="width:7%">STT</th><th style="width:25%">Họ và tên</th><th style="width:13%">Mức</th><th>Nhận xét</th></tr></thead><tbody>${rows}</tbody></table>
+  <p style="margin-top:10px"><b>Thống kê:</b> Tốt ${cnt('T')}, Khá ${cnt('K')}, Đạt ${cnt('D')}, Chưa đạt ${cnt('CD')} (tổng ${ds.length} học sinh).</p>`}
+
+/* ---------- Biên bản ---------- */
+function vnDate(v){if(!v)return'ngày … tháng … năm …';const[y,m,d]=v.split('-');return`ngày ${+d} tháng ${+m} năm ${y}`}
+const ul=s=>lines(s).map(x=>`<p>- ${esc(x)}</p>`).join('')||'<p>- ……………………</p>';
+function bb(){const v=id=>esc($(id).value);
+  return`<div class="hd"><div>${v('bbTruong').toUpperCase()}<br><b>LỚP ${v('bbLop').toUpperCase()}</b></div><div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b><u>Độc lập – Tự do – Hạnh phúc</u></b></div></div>
+  <h3 style="margin-top:22px">BIÊN BẢN HỌP PHỤ HUYNH HỌC SINH</h3><p class="c"><b>${v('bbKy')} – Năm học ${v('bbNh')}</b></p>
+  <p>Thời gian: ${v('bbGio')}, ${vnDate($('bbNgay').value)}.</p><p>Địa điểm: ${v('bbDd')}.</p>
+  <p><b>I. THÀNH PHẦN</b></p><p>- Chủ trì: ${v('bbCt')||'……………'}, giáo viên chủ nhiệm lớp ${v('bbLop')}.</p><p>- Thư kí: ${v('bbTk')||'……………'}.</p>
+  <p>- Phụ huynh học sinh: có mặt ${v('bbCo')}/${v('bbTs')}; vắng ${Math.max(0,(+$('bbTs').value||0)-(+$('bbCo').value||0))}.</p>
+  <p><b>II. NỘI DUNG</b></p><p><b>1. Giáo viên chủ nhiệm báo cáo tình hình lớp</b></p>${ul($('bbNd').value)}
+  <p><b>2. Kế hoạch thời gian tới</b></p>${ul($('bbKh').value)}<p><b>3. Ý kiến của phụ huynh</b></p>${ul($('bbYk').value)}
+  <p><b>III. KẾT LUẬN</b></p><p>${esc($('bbKl').value)}</p>
+  <p>Cuộc họp kết thúc lúc ${v('bbKt')} cùng ngày. Biên bản đã được thông qua trước cuộc họp.</p>
+  <div class="sig"><div><b>THƯ KÍ</b><br><br><br><br>${v('bbTk')}</div><div><b>CHỦ TRÌ</b><br><br><br><br>${v('bbCt')}</div></div>`}
+
+/* ---------- Kế hoạch tháng ---------- */
+const MONTHS={9:['Truyền thống nhà trường','Ổn định nề nếp, bầu ban cán sự lớp.|Tổ chức Lễ khai giảng, học nội quy.|Phát động thi đua đầu năm, họp phụ huynh đầu năm.|An toàn giao thông, phòng chống đuối nước.'],
+10:['Kính yêu thầy cô – Ngày Phụ nữ Việt Nam 20/10','Ổn định nề nếp, kiểm tra đồ dùng học tập.|Hoạt động chào mừng 20/10 (thiệp, văn nghệ).|Ôn tập, chuẩn bị kiểm tra giữa học kì I.|Sơ kết tháng, tuyên dương cá nhân tiêu biểu.'],
+11:['Tôn sư trọng đạo – Ngày Nhà giáo Việt Nam 20/11','Phát động phong trào “Hoa điểm tốt”.|Tập văn nghệ, làm báo tường chào mừng 20/11.|Tổ chức tri ân thầy cô.|Tổng kết phong trào thi đua, khen thưởng.'],
+12:['Uống nước nhớ nguồn – Ngày thành lập QĐND 22/12','Tìm hiểu truyền thống QĐND Việt Nam.|Ôn tập cuối học kì I theo đề cương.|Kiểm tra cuối học kì I, nghiêm túc trong thi cử.|Sơ kết tháng, nhắc nhở an toàn dịp lễ.'],
+1:['Mừng Đảng – Mừng Xuân','Sơ kết học kì I, họp phụ huynh.|Ổn định nề nếp học kì II.|Hoạt động “Xuân yêu thương”, giúp bạn khó khăn.|Nhắc nhở an toàn, không đốt pháo dịp Tết.'],
+2:['Mừng Đảng – Mừng Xuân','Ổn định nề nếp sau Tết.|Kiểm tra việc học bài, làm bài sau kì nghỉ.|Tìm hiểu ngày thành lập Đảng 3/2.|Sơ kết tháng, phát động thi đua.'],
+3:['Tiến bước lên Đoàn – Ngày thành lập Đoàn 26/3','Hoạt động chào mừng 8/3.|Tìm hiểu về Đoàn TNCS Hồ Chí Minh.|Ôn tập, kiểm tra giữa học kì II.|Hưởng ứng các hoạt động chào mừng 26/3.'],
+4:['Hòa bình và hữu nghị','Tìm hiểu ngày Giải phóng miền Nam 30/4.|Phong trào giữ gìn vệ sinh, bảo vệ môi trường.|Ôn tập theo đề cương cuối năm.|Sơ kết tháng, nhắc nhở an toàn dịp nghỉ lễ.'],
+5:['Bác Hồ kính yêu','Kiểm tra cuối năm học.|Tìm hiểu cuộc đời Bác Hồ nhân ngày 19/5.|Tổng kết năm học, bình xét thi đua, hoàn thiện hồ sơ.|Họp phụ huynh cuối năm, dặn dò nghỉ hè an toàn.']};
+function khFill(){const m=+$('khThang').value,d=MONTHS[m];$('khCd').value=d[0];$('khT').value=d[1].split('|').map((x,i)=>`Tuần ${i+1}: ${x}`).join('\n');
+  $('khMt').value='Duy trì sĩ số, nề nếp, chuyên cần.\nNâng cao chất lượng học tập, giảm học sinh chưa đạt.\nGiáo dục học sinh theo chủ điểm tháng.';
+  $('khBp').value='Phân công ban cán sự theo dõi nề nếp hằng ngày.\nĐôi bạn cùng tiến, phụ đạo học sinh yếu.\nPhối hợp giáo viên bộ môn, liên lạc thường xuyên với phụ huynh.';render()}
+function kh(){const m=$('khThang').value;
+  return`<h3>KẾ HOẠCH CHỦ NHIỆM THÁNG ${esc(m)}</h3><p class="c"><b>Lớp ${esc($('khLop').value)} – Năm học ${esc($('khNh').value)}</b></p><p class="c i">Chủ điểm: ${esc($('khCd').value)}</p>
+  <p><b>I. MỤC TIÊU</b></p>${ul($('khMt').value)}<p><b>II. NỘI DUNG CỤ THỂ</b></p>
+  <table><thead><tr><th style="width:16%">Tuần</th><th>Nội dung công việc</th><th style="width:22%">Ghi chú</th></tr></thead><tbody>${lines($('khT').value).map((l,i)=>{const mm=l.match(/^(Tuần\s*\d+)\s*[:\-–]\s*(.*)$/i);return`<tr><td>${esc(mm?mm[1]:'Tuần '+(i+1))}</td><td>${esc(mm?mm[2]:l)}</td><td></td></tr>`}).join('')}</tbody></table>
+  <p style="margin-top:8px"><b>III. BIỆN PHÁP</b></p>${ul($('khBp').value)}
+  <div class="sig"><div></div><div><b>GIÁO VIÊN CHỦ NHIỆM</b><br><br><br><br>${esc($('khGv').value)}</div></div>`}
+
+/* ---------- Sinh hoạt lớp ---------- */
+function sh(){const T=Math.max(20,+$('shTg').value||45),parts=[[.05,'Ổn định lớp','Lớp trưởng ổn định, cả lớp hát một bài.'],[.2,'Sơ kết tuần',''],[.1,'GVCN nhận xét',''],[.45,'Sinh hoạt theo chủ đề',''],[.15,'Kế hoạch tuần tới','']];
+  let acc=0;const m=parts.map((p,i)=>{let x=i<parts.length-1?Math.max(2,Math.round(T*p[0])):T-acc;acc+=x;return x});
+  const v=id=>esc($(id).value);
+  const body=[`<p>- ${parts[0][2]}</p>`,
+   `<p>- Các tổ trưởng báo cáo thi đua; lớp phó học tập, lao động báo cáo.</p><p>- <b>Ưu điểm:</b></p>${ul($('shUd').value)}<p>- <b>Tồn tại:</b></p>${ul($('shTt').value)}`,
+   `<p>- Tuyên dương: ${v('shTd')||'…'}.</p><p>- Nhắc nhở: ${v('shNn')||'…'}.</p><p>- GVCN chốt kết quả, động viên cả lớp.</p>`,
+   `<p><i>Chủ đề: ${v('shCd')}</i></p>${ul($('shHd').value)}`,`${ul($('shKh').value)}<p>- Cả lớp thống nhất, biểu quyết.</p>`];
+  return`<h3>KỊCH BẢN TIẾT SINH HOẠT LỚP</h3><p class="c"><b>Lớp ${v('shLop')} – Tuần ${v('shTuan')} (${T} phút)</b></p>
+  <table><thead><tr><th style="width:24%">Hoạt động</th><th style="width:12%">Thời gian</th><th>Nội dung</th></tr></thead><tbody>
+  ${parts.map((p,i)=>`<tr><td><b>${i+1}. ${p[1]}</b></td><td style="text-align:center">${m[i]} phút</td><td>${body[i]}</td></tr>`).join('')}</tbody></table>`}
+
+/* ---------- Chung ---------- */
+const R={nx,bb,kh,sh};
+function render(){paper.innerHTML=R[tab]();save()}
+const ids=[...document.querySelectorAll('[data-p] input,[data-p] textarea,[data-p] select')].map(e=>e.id);
+let ready=false;
+function save(){if(!ready)return;const o={};ids.forEach(i=>o[i]=$(i).value);store.set('data',JSON.stringify(o));store.set('tab',tab)}
+function setTab(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);render()}
+$('khThang').innerHTML=[9,10,11,12,1,2,3,4,5].map(m=>`<option value="${m}">Tháng ${m}</option>`).join('');
+const now=new Date(),pad=n=>String(n).padStart(2,'0');$('bbNgay').value=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const cm=now.getMonth()+1;$('khThang').value=MONTHS[cm]?cm:9;khFill();
+try{const o=JSON.parse(store.get('data')||'null');if(o)ids.forEach(i=>{if(o[i]!=null)$(i).value=o[i]})}catch(e){}
+ready=true;
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.t)));
+document.querySelectorAll('[data-p]').forEach(p=>p.addEventListener('input',e=>{if(e.target.id!=='khThang')render()}));
+$('khThang').addEventListener('change',khFill);
+$('nxGo').addEventListener('click',()=>{paper.classList.add('flash');setTimeout(()=>paper.classList.remove('flash'),200);render()});
+$('nxMix').addEventListener('click',()=>{mix++;render()});
+const say=t=>{$('msg').textContent=t;setTimeout(()=>{$('msg').textContent=''},3500)};
+const docHtml=()=>`<html><head><meta charset="utf-8"><style>body{font:14pt "Times New Roman"}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px}h3,.c{text-align:center}.i{font-style:italic}.hd,.sig{width:100%}</style></head><body>${paper.innerHTML.replace(/<div class="(hd|sig)">([\s\S]*?)<\/div><\/div>/g,(a,c,b)=>'<table style="border:0"><tr>'+b.split('</div>').filter(x=>x.trim()).map(x=>'<td style="border:0;text-align:center;width:50%">'+x.replace(/<div>/,'')+'</td>').join('')+'</tr></table>')}</body></html>`;
+$('copy').addEventListener('click',async()=>{const html=docHtml(),text=paper.innerText;
+  try{if(window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})])}else await navigator.clipboard.writeText(text);say('Đã sao chép. Mở Word và dán (Ctrl+V).')}
+  catch(e){const r=document.createRange();r.selectNodeContents(paper);const s=getSelection();s.removeAllRanges();s.addRange(r);say('Đã bôi đen văn bản: thầy bấm Ctrl+C rồi dán vào Word.')}});
+let framed=false;try{framed=window.self!==window.top}catch(e){framed=true}
+if(framed)$('dl').hidden=true;
+$('dl').addEventListener('click',()=>{const names={nx:'Nhan-xet-hoc-sinh',bb:'Bien-ban-hop-phu-huynh',kh:'Ke-hoach-chu-nhiem-thang',sh:'Kich-ban-sinh-hoat-lop'};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+docHtml()],{type:'application/msword'}));a.download=names[tab]+'.doc';a.click();say('Đã tải file Word.')});
+const st=store.get('tab');setTab(R[st]?st:'nx');
+}
+</script>
+</body>
+</html>
